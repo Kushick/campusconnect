@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # CampusConnect — Run it on your computer
 
 CampusConnect is a university platform where students report campus issues and share their skills, and admins review and manage them. It has a web frontend, a Node.js backend and a SQLite database, all in this folder.
@@ -136,6 +135,10 @@ Before sharing outside your own network, set in `.env`:
 ## 10. Security note
 
 This build hashes passwords, enforces roles on the server and rate-limits login attempts. It is suitable for local use and testing. For a public launch, set `NODE_ENV=production`, a strong `ADMIN_INVITE_CODE`, `ALLOW_GUEST=false`, serve over HTTPS, and back up `data/`.
-=======
-# campusconnect
->>>>>>> 04ec1de63e5b89b0c61554b9d8cc5a6022716a05
+
+
+## Render deployment notes
+
+- SQLite data is stored in `DATA_DIR` (default: `./data`). On Render, use a Persistent Disk mounted at `/var/data` and set the service environment variable `DATA_DIR=/var/data` before relying on the service for long-term data storage.
+- Before changing or attaching storage, back up the current database. Do not delete the existing database or the `data` directory to troubleshoot login.
+- After deployment, Render Logs show a `[database-check]` line with live account/record counts and an `[auth-check]` line after each login attempt. These diagnostics never print passwords, emails, staff IDs, or password hashes.

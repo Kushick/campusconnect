@@ -205,6 +205,7 @@ route("POST", "/api/auth/login", async ({ body, res, ip }) => {
     const staffId = str(body.staffId ?? body.studentId, 40);
     const u = staffId ? db.prepare("SELECT * FROM users WHERE student_id=? AND role='admin' AND scope='live'").get(staffId) : null;
     const ok = await verify(body.password, u?.password_hash || DUMMY);
+    console.log(`[auth-check] role=admin accountFound=${!!u} passwordMatched=${!!u && ok}`);
     if (!u || !ok) throw new HttpError(401, "Staff ID or password is incorrect for this account type.");
     startSession(res, u.id);
     return { user: userOut(u) };
@@ -212,6 +213,7 @@ route("POST", "/api/auth/login", async ({ body, res, ip }) => {
   const email = str(body.email, 150).toLowerCase();
   const u = db.prepare("SELECT * FROM users WHERE email=? AND role='student' AND scope='live'").get(email);
   const ok = await verify(body.password, u?.password_hash || DUMMY);
+  console.log(`[auth-check] role=student accountFound=${!!u} passwordMatched=${!!u && ok}`);
   if (!u || !ok) throw new HttpError(401, "Email or password is incorrect for this account type.");
   startSession(res, u.id);
   return { user: userOut(u) };
@@ -537,6 +539,12 @@ const server = http.createServer(async (req, res) => {
 if (require.main === module) {
   db.prepare("DELETE FROM sessions WHERE expires_at<?").run(Date.now());
   if (cfg.prod && !cfg.adminInvite) console.warn("WARNING: ADMIN_INVITE_CODE is not set, so admin sign-up is disabled.");
+  // Safe startup diagnostics: counts and storage location only; never log emails, IDs, or password hashes.
+  const liveStudents = db.prepare("SELECT COUNT(*) AS n FROM users WHERE role='student' AND scope='live'").get().n;
+  const liveAdmins = db.prepare("SELECT COUNT(*) AS n FROM users WHERE role='admin' AND scope='live'").get().n;
+  const liveIssues = db.prepare("SELECT COUNT(*) AS n FROM issues WHERE scope='live'").get().n;
+  const liveContributions = db.prepare("SELECT COUNT(*) AS n FROM contributions c JOIN issues i ON i.id=c.issue_id WHERE i.scope='live'").get().n;
+  console.log(`[database-check] dataDir=${cfg.dataDir} liveStudents=${liveStudents} liveAdmins=${liveAdmins} liveIssues=${liveIssues} liveContributions=${liveContributions}`);
   server.listen(cfg.port, () => console.log(`CampusConnect running on http://localhost:${cfg.port}  (${cfg.prod ? "production" : "development"})`));
 }
 module.exports = { server };
