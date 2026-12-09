@@ -3,7 +3,8 @@ const { parentPort, workerData } = require("node:worker_threads");
 const { Pool } = require("pg");
 const fs = require("node:fs");
 const path = require("node:path");
-const pool = new Pool({ connectionString: workerData.connectionString, ssl: { rejectUnauthorized: false }, max: 5, idleTimeoutMillis: 30000, connectionTimeoutMillis: 15000 });
+const pool = new Pool({ connectionString: workerData.connectionString, ssl: { rejectUnauthorized: false }, max: 5, idleTimeoutMillis: 30000, connectionTimeoutMillis: 15000, keepAlive: true });
+pool.on("error", e => console.error("[postgres] Pool error:", e.message, e.code || ""));
 const shared = new Int32Array(workerData.sharedBuffer);
 const bytes = new Uint8Array(workerData.sharedBuffer);
 const HEADER = 8;
@@ -33,5 +34,10 @@ parentPort.on("message", async msg => {
   await pool.query("SELECT 1");
   Atomics.store(shared, 0, 1); Atomics.notify(shared, 0);
 })().catch(e => {
-  const msg = Buffer.from(JSON.stringify({ error: e.message })); bytes.set(msg, HEADER); Atomics.store(shared, 1, msg.length); Atomics.store(shared, 0, 2); Atomics.notify(shared, 0);
+  console.error("[postgres] Initial connection/schema check failed:", e.message, e.code || "");
+  const msg = Buffer.from(JSON.stringify({ error: e.message, code: e.code }));
+  bytes.set(msg.subarray(0, bytes.length - HEADER), HEADER);
+  Atomics.store(shared, 1, Math.min(msg.length, bytes.length - HEADER));
+  Atomics.store(shared, 0, 2);
+  Atomics.notify(shared, 0);
 });

@@ -29,10 +29,36 @@ if (!process.env.DATABASE_URL) {
   const { Worker } = require("node:worker_threads");
   const sharedBuffer = new SharedArrayBuffer(16 * 1024 * 1024);
   const state = new Int32Array(sharedBuffer);
+  const bytes = new Uint8Array(sharedBuffer);
+  const HEADER = 8;
   const worker = new Worker(path.join(__dirname, "pg-worker.js"), { workerData: { connectionString: process.env.DATABASE_URL, sharedBuffer } });
-  worker.on("error", e => console.error("PostgreSQL worker error:", e));
-  const wait = () => { const s = Atomics.load(state, 0); if (s === 0) Atomics.wait(state, 0, 0, 20000); const v = Atomics.load(state,0); if (v === 0) throw new Error("PostgreSQL connection timed out."); return v; };
-  try { const status = wait(); if (status !== 1) throw new Error("Unable to connect to PostgreSQL. Check DATABASE_URL and Neon availability."); } catch(e) { worker.terminate(); throw e; }
+  const signalFailure = (message) => {
+    const payload = Buffer.from(JSON.stringify({ error: String(message || "Unknown PostgreSQL worker failure") }));
+    bytes.set(payload.subarray(0, bytes.length - HEADER), HEADER);
+    Atomics.store(state, 1, Math.min(payload.length, bytes.length - HEADER));
+    Atomics.store(state, 0, 2);
+    Atomics.notify(state, 0);
+  };
+  worker.on("error", e => { console.error("[postgres] Worker error:", e.stack || e.message); signalFailure(e.message); });
+  worker.on("exit", code => { if (code !== 0 && Atomics.load(state, 0) === 0) signalFailure(`PostgreSQL worker exited unexpectedly (code ${code})`); });
+  const wait = (timeout = 30000) => {
+    const s = Atomics.load(state, 0);
+    if (s === 0) Atomics.wait(state, 0, 0, timeout);
+    return Atomics.load(state, 0);
+  };
+  try {
+    const status = wait();
+    if (status !== 1) {
+      const len = Atomics.load(state, 1);
+      const detail = len > 0 ? Buffer.from(bytes.slice(HEADER, HEADER + len)).toString() : "No response from PostgreSQL worker within 30 seconds.";
+      let message = detail;
+      try { message = JSON.parse(detail).error || detail; } catch {}
+      throw new Error(`PostgreSQL startup failed: ${message}`);
+    }
+    let host = "(unparseable DATABASE_URL)";
+    try { host = new URL(process.env.DATABASE_URL).hostname; } catch {}
+    console.log(`[postgres] Connected to database host: ${host}`);
+  } catch(e) { worker.terminate(); throw e; }
   const convert = sql => {
     let i=0; let out=sql.replace(/\?/g,()=>`$${++i}`);
     out=out.replace(/INSERT\s+OR\s+IGNORE\s+INTO/i,"INSERT INTO");
