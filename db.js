@@ -47,7 +47,7 @@ if (!process.env.DATABASE_URL) {
     return Atomics.load(state, 0);
   };
   try {
-    const status = wait();
+    const status = wait(45000);
     if (status !== 1) {
       const len = Atomics.load(state, 1);
       const detail = len > 0 ? Buffer.from(bytes.slice(HEADER, HEADER + len)).toString() : "No response from PostgreSQL worker within 30 seconds.";

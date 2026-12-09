@@ -545,6 +545,6 @@ if (require.main === module) {
   const liveIssues = db.prepare("SELECT COUNT(*) AS n FROM issues WHERE scope='live'").get().n;
   const liveContributions = db.prepare("SELECT COUNT(*) AS n FROM contributions c JOIN issues i ON i.id=c.issue_id WHERE i.scope='live'").get().n;
   console.log(`[database-check] dataDir=${cfg.dataDir} liveStudents=${liveStudents} liveAdmins=${liveAdmins} liveIssues=${liveIssues} liveContributions=${liveContributions}`);
-  server.listen(cfg.port, () => console.log(`CampusConnect running on http://localhost:${cfg.port}  (${cfg.prod ? "production" : "development"})`));
+  server.listen(cfg.port, "0.0.0.0", () => console.log(`CampusConnect running on port ${cfg.port} (${cfg.prod ? "production" : "development"})`));
 }
 module.exports = { server };
