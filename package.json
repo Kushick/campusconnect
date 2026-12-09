@@ -1,14 +1,20 @@
 {
   "name": "campusconnect",
   "version": "2.0.0",
-  "description": "CampusConnect full-stack: static frontend + Node API + SQLite",
+  "description": "CampusConnect full-stack: static frontend + Node API + SQLite local / Neon PostgreSQL production",
   "main": "server.js",
-  "engines": { "node": ">=22.13" },
+  "engines": {
+    "node": ">=22.13"
+  },
   "scripts": {
     "start": "node --disable-warning=ExperimentalWarning server.js",
     "dev": "node --disable-warning=ExperimentalWarning --watch server.js",
-    "test": "node --disable-warning=ExperimentalWarning test/smoke.js"
+    "test": "node --disable-warning=ExperimentalWarning test/smoke.js",
+    "migrate:postgres": "node scripts-migrate-sqlite-to-postgres.js"
   },
   "license": "UNLICENSED",
-  "private": true
+  "private": true,
+  "dependencies": {
+    "pg": "^8.16.3"
+  }
 }
