@@ -1,0 +1,14 @@
+{
+  "name": "campusconnect",
+  "version": "2.0.0",
+  "description": "CampusConnect full-stack: static frontend + Node API + SQLite",
+  "main": "server.js",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server.js",
+    "dev": "node --disable-warning=ExperimentalWarning --watch server.js",
+    "test": "node --disable-warning=ExperimentalWarning test/smoke.js"
+  },
+  "license": "UNLICENSED",
+  "private": true
+}

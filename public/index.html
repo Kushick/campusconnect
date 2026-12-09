@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173b68">
+  <meta name="description" content="CampusConnect — university issues connected with student skills.">
+  <title>CampusConnect | Campus solutions, together</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div id="toastRegion" class="toast-region" aria-live="polite"></div>
+  <div id="authRoot"></div>
+  <div id="appRoot" class="app-root hidden">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" aria-label="CampusConnect home">
+        <span class="brand-logo"><span>CC</span></span>
+        <span class="brand-copy"><strong>CampusConnect</strong><small>Campus solutions, together</small></span>
+      </a>
+      <div class="workspace-caption" id="workspaceCaption">STUDENT WORKSPACE</div>
+      <nav class="side-nav" id="sideNav"></nav>
+      <div class="sidebar-bottom">
+        <div class="sidebar-tip">
+          <span class="tip-icon">✦</span>
+          <strong>Make campus better.</strong>
+          <p>Small skills can solve real problems when the right people connect.</p>
+        </div>
+        <button class="profile-switch" id="profileButton">
+          <span class="avatar" id="sideAvatar">S</span>
+          <span class="profile-copy"><strong id="sideName">Your profile</strong><small id="sideRole">Student</small></span>
+          <span class="profile-dots">•••</span>
+        </button>
+      </div>
+    </aside>
+    <div class="app-main">
+      <header class="topbar">
+        <button class="icon-btn mobile-menu" id="mobileMenu" aria-label="Open menu">☰</button>
+        <div class="breadcrumb"><span>CampusConnect</span><span class="crumb-divider">/</span><strong id="pageCrumb">Overview</strong></div>
+        <div class="topbar-right">
+          <label class="top-search"><span>⌕</span><input id="globalSearch" type="search" placeholder="Search this workspace…" aria-label="Search current page"></label>
+          <button class="icon-btn theme-toggle" id="themeToggle" title="Toggle dark mode" aria-label="Toggle dark mode">☾</button>
+          <button class="user-chip" id="topProfileButton"><span class="avatar avatar-small" id="topAvatar">S</span><span class="user-chip-copy"><strong id="topName">Student</strong><small id="topRole">Student</small></span><span class="chevron">⌄</span></button>
+        </div>
+      </header>
+      <main id="pageContent" class="page-content"></main>
+      <footer class="app-footer"><span>CampusConnect</span><span>Built for a more connected campus <b>✦</b></span></footer>
+    </div>
+  </div>
+  <div id="modalRoot"></div>
+</body>
+</html>
